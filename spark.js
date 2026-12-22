@@ -443,6 +443,14 @@ partition pruning: executor will be writing data to repo...in delta lake whateve
             so isimeee filter lgasktee ho....
             if new_data me filter krogee to all data filter kregaaaa
 
+            bina partition k jo partition bnte h that are based on cores and those are in memory partition
+            and jo hum bnare h those partitions are on disk....
+
+            if i do df=spark.read.format("")
+                                 .load(path)
+                                 .filter(col(dept)=='hr') tbb jaake prunaa hoga aapka data bhaijiii
+
+
 dynamic partition pruning: one step ahead if partition and filter to selective partition, even if u dont apply filter u will still get optimised
             df1 big table partitioned on department, df2 is small and no partition and if u apply join
             how long will it take if each dept is 1gb data....
@@ -456,6 +464,7 @@ dynamic partition pruning: one step ahead if partition and filter to selective p
             have to include in joining col as well
 
             showing: df
+            
 
 adaptive query execution (aqe): game changer h yeee advancement in optimisation
             dynamically coalesce partition : when wide transf..everytime 200 hora tha but zrurt ni h...simply coalesce krdee to just 10 depeds on size
