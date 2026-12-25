@@ -333,7 +333,28 @@ scanning optimizations ---> data analyst jb query krega to everytime puri file s
 
                             apply pruning on first sizee onlyyy.......
 
-joins optimizations ---> fact table h 1gb and dim hogi 1mb ki....8 parititon bnegi and dusri me 1 mb....
+                            actual implementation to show :: df ko write kro to volume using partition-> read kro volume me-> koi query lgaoo
+
+                            #partition scanning optimisation
+
+df=spark.read.format('csv')\
+             .option('inferSchema','True')\
+             .option('header','True')\
+             .load('/Volumes/workspace/pyspark_practice/spark_vol/databricks_pyspark_practice_sales.csv')
+
+df.display()
+
+df.write.format('parquet').mode('overwrite').partitionBy('state').save('/Volumes/workspace/pyspark_practice/spark_vol')
+
+df=spark.read.format('parquet').load('/Volumes/workspace/pyspark_practice/spark_vol')
+
+df.display()
+
+df.filter(col('city')=='Delhi').display()
+
+df.filter(col('city')=='Delhi').explain('formatted')
+
+joins optimizations ---> fact table h 1gb and dim hogi 1mb ki....8 parititon bnegi as of 128mb rule and dusri me 1 mb....
                          join kroge to 200 partition bnaegaa....
 
                          shufle krega nd partitions p bhjega but under some conditions u can avoid shuffling
@@ -341,8 +362,148 @@ joins optimizations ---> fact table h 1gb and dim hogi 1mb ki....8 parititon bne
                          1) one of those tables shd be very very very small around 5-10mb...easily broadcasted through driver node, stored easily in executor memory
                            so now jo 8 partition jo h data kaa vo 1 partition jo h vo ek executor me jaega...and then so now 
 
-                           driver node broadcast krdegaaa to all the executors
+                           driver node broadcast krdegaaa to all the executors me b storage honi chahiee
+
 
                            practically perform:
+
+                           aqe off kro, dataframe bnao 2 
+
+                           join lgaoo normal to sort merge lgaegaa....
+                           sppark removes nulls....
+
+                           sql hints: sql mee ksee krr skte hoo
+                           normal tempview bnaooo and sql me select * /*broadcast (c)--* / just after your work advice 
+                           sql hints just provide advice not a guarantee
+
+caching and persistence ---> spark pool memory and storage and executor memory hotii h
+                           brr brr recalculate krta h using that dag....
+                           long term memory is storage area that is caching....
+                           
+                           instead of recalculating it will read data from there
+                           persistence is everything
+
+                           df.persist(storageLevel.DISK_AND_MEMORY)=df.cache()
+                           -----------------------.DISK_ONLY
+                           ------------------------.MEMORY_ONLY
+
+                           phle read krlooo csv ko ---3 transformations lgaiii and then cache()
+
+                           df.unpersist()
+
+dynamic resource allocation ---> now khudse hojataaa h....spark-submit command jo hoti h
+                           resrouce manager se mangree ho resource....if  u use static res allocation ye sbko lock hojaegeee jb tk aap ni krrskte
+                           even if aap use ni krre ho.....
+
+                           alg bnda hota h
+
+                           best sol where u dont need to lock: jitna chahiee utnaa
+                           now dynamic suppose u need 10 executor (dynamic) means no locked
+
+                           if those are not used after 60sec htt jaegee....minExecutor=2 aap krre ho ki itna to rehna hi chahieee
+                           even after idle state 2 exec kregeee if more then demand moree but not more than 10
+
+                           spark pool ata h dbrks me: min and max executors
+
+adaptive query execution ---> spark hero - more optimisation techniques....
+                           60-70 percent of aqe....
+                           adaptive query execution
+
+                           1) dynamically coalesce --> wide trans lgaoge to 200 rhega, to khudse merge krta rhega based on query stats automaticaly coalesce
+                           2) dynamically optimise join strategy --> suppose join krte kret runtime dobara logical and physical plan check kregaa khud change
+                           3) optimise skewness --> skew me driver out of memory....it can be overcome by aqe verify krega and then rules krke break krdegaaa into partitios
+
+                           code experiment:
+                           hum aqe off krkee wide transform lgageee and then 200 partitions bnegee
+
+                           df bnaee and then groupby kiaa dag me aqe shuffleread aegaa....
+                           200 partition replaced to 1 partition
+
+                           total 200 bnaegaaa......and then aqe remove krega empty partitions and then 5 partition jisme actual data h usme coalesce krdegaaaa
+
+                           optimise joins: suppose during runtime size kam hojataaa h to vo khud optimise krdegaa...
+
+                           3rd later
+
+dynamic partition pruning ---> advanced version of partition pruning....
+                           suppose u aaply jin with other table that is not partition
+
+                           df1 is partitioned df1.filter().join() etc etc
+
+                           but if u apply filter on df2...and aapko lgra hoga ki df1 me sara pdhegaa....if u filter on df2 and usme sirf ek key hi ari h
+                           join krogee if df1 k sath to spark pura ni pdhegaa.....to filter pss krdetaa h ....broadcast krdetaaa h on runtime
+                           this is called dynamic partition pruning
+
+                           so we can use filter of other table
+
+                           code:
+                           off aqe,dpp and broadcast join
+
+                           1 hi table ka partition and partiton 2 bnaadoww.....
+                           read krkeee join kiaa.... filtering logic should be on partition value 
+       
+broadcast variable ---> suppose variable h in udf....list h ya dictionary h kch bhi h so u apply mapping
+                        pass this dictionary to all.....so u broadcast it to all executors taki normal mapping krleeee
+                        
+                        var bnao, broadcast , get and return etccc
+
+                        product_dict={}
+
+                        broad_vr=spark.sparkContext.broadcast(product_dict)
+                        df.display
+
+                        broadvr.value se return krdegaaaaa
+                        broadvr.value.get('1001')
+
+                        def myudf(x): return broadvr.get(x)
+
+                        and then sorted
+
+                        so main thing is ise brr br executor ki memory p ni bhjna pdrhaa,
+                        it has already broadcasted it to hrr ek col p rhegaa ayeee
+
+oom -> driver out of memory --->  suppose table h now.... 80% jaegaa ek categoryy p if kisi b executor p jaegaa and if uski execution memory hi kamm h 
+                        too ghabraajaegaa....
+                        
+                        hence driver out of memory comes
+
+                        hence we add a salt col in that....
+                        concat kregeee on user_id and salt random and then partition based on new col
+                        unofficially break krte h partitionss
+
+                        code:
+                        df me salt col bnaooo.....
+                        
+                        df.withColumn('salt_column', floor(rand()*3)) 
+
+                        with....concat(col('userid'),lit('-'),col(col2))
+
+                        and then apply groupby...so now a0,a1,b2,c2 etc.....
+                        so group by on wholee data like thiss
+
+
+delta lake optimisation ---> open file table ...disk level p hotii h yeee
+                        optimize and zordering
+
+                        delta format me write kia data..... and 4 partition h
+                        small file problems h brr brr query p overhead aegaa....optimize will coalesce files on top of theseee
+                        
+                        zordering: cherry on cake
+                        custid p kraa....1,4,3 and 2,6,0 on other partition
+                        so it will sort in one partition and on whole partition 
+
+                        within and overall partition
+
+                        suppose custid>4 toooo vo btadetaaa h ki konse partition me aegaa
+                        how? col statistics feature cal first 36 cols.....min0 max3 h to common sense 4 nikaal degaaa
+                        perform data skipping
+
+                        create table ()using delta location ' '
+                        insert krtee jaogee to delta brr brr files bnaegaaaaa
+                        
+                        sooo u can do
+                        OPTIMIZE delta.`--location--            ZORDER BY (ID)
+
+                        this is all open table format
 
 */
