@@ -705,3 +705,47 @@ load event file into table
  
  variants can change row by row, structs be at sam
 */
+
+/* extra learnings
+
+grouping sets/rollup/cube: multiple aggregation in single query me kaam aate h
+                           
+grouping sets: SELECT
+    city,
+    DATE_TRUNC('month', order_date) AS month,
+    SUM(amount) AS total_sales
+FROM orders
+GROUP BY GROUPING SETS (
+    (city),
+    (DATE_TRUNC('month', order_date)),
+    (city, DATE_TRUNC('month', order_date)),
+    ()
+);
+
+SELECT
+    city,
+    DATE_TRUNC('month', order_date) AS month,
+    SUM(amount) AS total_sales
+FROM orders
+GROUP BY ROLLUP (
+    city,
+    DATE_TRUNC('month', order_date)
+);
+
+SELECT
+    city,
+    DATE_TRUNC('month', order_date) AS month,
+    SUM(amount) AS total_sales
+FROM orders
+GROUP BY CUBE (
+    city,
+    DATE_TRUNC('month', order_date)
+);
+
+correlated subqueries: subquery jo outer query ke row ke basis p depend krta h
+
+range in window functions: range between unbounded preceding and current row, range between 2 preceding and current row, range between current row and unbounded following
+                           yee sb naa values p lgte h order by ki
+  
+to create index: create index idx_customer_id on orders(customer_id) using btree; aisa krrskte h hum
+*/
