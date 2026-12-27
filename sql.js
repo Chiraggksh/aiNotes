@@ -103,6 +103,18 @@ if u make col alias select col1 as a where a>30 but a>30 to phle pdhaa usne hena
 
 /* module 4: basic functions
 
+strings: upper,lower,inticap,length,trim,parts of string,split,merging of multiple cols 3 ways, replace one, all, extract
+numbers: round, whole, positive,floor, ceil, remainder
+date: get year,month,date,
+      get starting month,week,day from date
+      format date in other way
+      to go date aage piche
+      days diff
+      month difference
+      date changing if string correct format or other way
+case 3 ways conditions
+format date to weekday
+
 to change in upppercase, lowercase, captial start ---> upper(), lower(), initcap(), 
 to get length and trimming strings ---> trim(), length(first_name), 
 to get parts of string ---> substring(text,start,chars u want to pick)
@@ -131,7 +143,7 @@ to get starting month,week,day ---> date_trunc('month',order_date) something lik
 to format date in other way --->date_format(order_date, 'EEEE D MM YYYY')
 to go 10-15 days aage or piche ---> date_add(order_date,30)
 
-TO CHECK DAYS DIFF: date_diff(DATE '2026-06-30', order_date) as days to end
+TO CHECK DAYS DIFF: datediff(DATE '2026-06-30', order_date) as days to end
 TO CHECK MONTHS DIFF: months_between (date,order_date) as months_to_end
 to get todays date: current_date()
 to check no of days in between---> datediff(end,start)
@@ -158,6 +170,15 @@ to get weekday: date_format(date,'EEEE') FOR FULL OR SIMPLY EEE
 */
 
 /* module 5: aggregations
+
+count(*) vs count(col) vs count(distinct col)
+sum,avg,min,max
+group by, group by all, having
+aggregation counting condition
+median and percentile
+approx_count_distinct()
+aggregation on text
+pivot and unpivot
 
 mainly on summarise data this is used
 
@@ -213,6 +234,12 @@ to unpivot ---> unpivot (orders for channel in (Web,App) --if aliasing ki ho)
 */
 
 /* module 6
+
+joins: left,right,inner, full outer, cross join, self join
+adding multiple table and multiple columns
+left semi join, left anti join
+handling duplicates, handling nulls both side, filters where vs and
+broadcast join
 
 joining multiple tables:
 
@@ -281,6 +308,13 @@ select * from customers c left semi join orders o on c.customer_id=o.customer_id
 
 /* module 7:
 
+scalar query, aggregate in subquery
+join ka alternative---> in,not in, exists, not exists --> handle duplicates and one table only
+not in trap and solutions
+join se difference
+subqueries in from and complexity solutions (cte)
+set operations
+
 subqueries, ctes and set operations
 
 scalar query: any query that returns single value (single col,single row etc)
@@ -332,6 +366,13 @@ cols must be same tbhi chl paegaaa apkaa kaam...otherwise nott
 */
 
 /* module 8: window functions:
+
+why window functions,
+count(*), row_number, rank, dense_rank
+dividing into tiles
+lead and lag, first_value, last_value
+running total and moving average
+qualify
 
 count(*), row_number(), rank(), dense_rank(),n_tile(4),lag(col),lead(col),first_value(col),last_val(col),sum(col),avg(col),qualify 
 
@@ -390,6 +431,16 @@ ORDER BY category;
 */
 
 /* module 9: create and change tables
+
+creating schema, table, ctas, 
+replace and if not exists
+insert normal, insert from other table, insert by overwriting
+update, delete, deleting whole, alter table
+drop whole table, show it in dropped and revert back
+adding constraints, pkey, foregin key, checks and not null col 
+managed vs external tables
+views, temporary views
+sql functions
 
 normal schema creation create schema if not exists workspace.sql_course
 
@@ -470,6 +521,13 @@ it is also stored in unity catalog....global registered function bnjataa h yeee
 
 /* module 10:
 
+how to merge data with 2 tables -- upsert command but remove duplicates first
+deleting when new data is updated already and u have to delete previous records
+getting history for a table
+time travelling to previous version using version and timestamp
+restoring previous table 
+describing detailing of table
+
 merging data and table history....
 insert and update, previous versions,
 
@@ -508,6 +566,15 @@ describe detail --name--...(format btata h delta,id,ame,description)
 
 /* module 11: loading files: 
 
+what are volumes and creation with comment and adding data
+listing contents in volume
+adding data to volume by ui
+creating table for volume data or simply reading from those tables (link,format,header) sql query
+schema mismatch check and change in tables
+reading json data from volume by sql query
+what if table is already created and u have to enter data into that?--> idempotent load
+
+
 volume kya hoti h: folder/directory like cloud storage account ko point krra ho....jse events,json etc 
 unity catalog objects h used to store,org,govern non tabular data csv,json,parquet etc or ml models directly within cloud object storage
 
@@ -542,6 +609,16 @@ or u ccan  handle try_cast
 */
 
 /* module 12: working with json, arrays and structs
+
+we know json format creates table then how to have text type per row
+reading json text data,casting, nested check, array
+now converting that text table into structs (objects) (typed fields)
+creating table out of that struct with one col per field
+working with arrays: size, elements indexing and checking element, 
+exploding into rows and even getting null items
+what is variant, how to store and access and change datatype, grouping by me dtype change
+loading events file into table (already struct), 
+
 
 if we want ki table bne json data ki but json me zruri ni ki hmesha sahi chlega we want to store it as text....
 so just use format=>'text'
