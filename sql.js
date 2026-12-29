@@ -748,4 +748,147 @@ range in window functions: range between unbounded preceding and current row, ra
                            yee sb naa values p lgte h order by ki
   
 to create index: create index idx_customer_id on orders(customer_id) using btree; aisa krrskte h hum
+
+///////////////////////////////////////////////////
+more date and timestamp fnctions:
+
+understand differnce between date, time, timestamp amd timestamp with timezone
+
+selecting right now time and timestamp --> current_date, current_timestamp....df me bss()
+extracting date and time components --> to extract year, month, day, hour, minute, second --> extract(hour from tz)....and in pyspark hour('dt')...bss in day u do dayofmonth('dt')
+timestamp difference: unix_timestamp('timestamp') : returns in seconds so u can calculate workign hours with this in sql extract(epoch from (logout-login))/3600
+converting string to date/timestamp: to_date(order_date,'yyyy-MM-dd') or to_timestamp(order_date,'yyyy-MM-dd HH:mm:ss') etc
+to convert date to string: date_format(order_date,'yyyy-MM-dd') or date_format(order_date,'yyyy-MM-dd HH:mm:ss') etc
+beginning of month/year: date_trunc('month',order_date) or date_trunc('year',order_date) and in pyspar k date_trunc('month','dt') or date_trunc('year','dt')
+
+some good questions to practice:
+
+q1-> customers who placed order on consecutive days
+
+sql WITH cte AS (
+    SELECT
+        customer_id,
+        order_date,
+        LAG(order_date) OVER (
+            PARTITION BY customer_id
+            ORDER BY order_date
+        ) AS previous_date
+    FROM orders
+)
+SELECT *
+FROM cte
+WHERE order_date - previous_date = 1;
+
+pyspark from pyspark.sql.window import Window
+
+w = Window.partitionBy("customer_id").orderBy("order_date")
+
+df = df.withColumn(
+    "previous_date",
+    lag("order_date").over(w)
+).filter(
+    datediff("order_date", "previous_date") == 1
+)
+
+q2--> find average delivery time in days if order date and delivery date is given
+
+sql: SELECT
+    AVG(delivery_date - order_date) AS avg_delivery_days
+FROM orders;
+
+pypsark: df.select(
+    avg(
+        datediff("delivery_date", "order_date")
+    ).alias("avg_delivery_days")
+).show()
+
+q3 --> employees who worked more than 9 hours....
+
+pyspark: df.withColumn(
+    "working_hours",
+    (unix_timestamp("logout_time") -
+     unix_timestamp("login_time")) / 3600
+).filter(
+    col("working_hours") > 9
+)
+
+sql: SELECT *
+FROM attendance
+WHERE EXTRACT(
+    EPOCH FROM (logout_time - login_time)
+) / 3600 > 9;
+
+q4 --> find users who were active for 7 consecutive days...this is classic gaps and islands problem...given 
+
+sql: WITH daily AS (
+    SELECT DISTINCT user_id, event_date
+    FROM events
+),
+numbered AS (
+    SELECT *,
+        ROW_NUMBER() OVER (
+            PARTITION BY user_id
+            ORDER BY event_date
+        ) AS rn
+    FROM daily
+),
+grouped AS (
+    SELECT *,
+        event_date - rn::int AS grp
+    FROM numbered
+)
+SELECT user_id
+FROM grouped
+GROUP BY user_id, grp
+HAVING COUNT(*) >= 7;
+
+pyspark:
+w = Window.partitionBy("user_id").orderBy("event_date")
+
+result = (
+    df.select("user_id", "event_date")
+      .distinct()
+      .withColumn("rn", row_number().over(w))
+      .withColumn(
+          "grp",
+          date_sub("event_date", col("rn"))
+      )
+      .groupBy("user_id", "grp")
+      .agg(count("*").alias("days"))
+      .filter(col("days") >= 7)
+)
+
+q5--> find orders placed bw business hours 9am to 6pm....
+
+sql: SELECT *
+FROM orders
+WHERE EXTRACT(HOUR FROM order_timestamp) >= 9
+  AND EXTRACT(HOUR FROM order_timestamp) < 18;
+
+pyspark : df.filter(
+    (hour("order_timestamp") >= 9) &
+    (hour("order_timestamp") < 18)
+)
+
+problem 6 : find month over month/wow/yoy revenue growth
+
+
+
+
+q7: no of orders placed in 30 days for each customer
+
+SELECT
+    customer_id,
+    COUNT(*) AS order_count
+FROM orders
+WHERE order_date >= CURRENT_DATE - INTERVAL '30 days'
+GROUP BY customer_id;
+
+df.filter(
+    col("order_date") >= date_sub(current_date(), 30)
+).groupBy(
+    "customer_id"
+).agg(
+    count("*").alias("order_count")
+)
 */

@@ -463,7 +463,7 @@ dynamic partition pruning: one step ahead if partition and filter to selective p
             to apply make sure filter condition based on partitioning col....
             have to include in joining col as well
 
-            showing: df
+            showing: df.join(df_withoutpart, df['department']==df_withoutpart['department'] & (joining key))\
             
 
 adaptive query execution (aqe): game changer h yeee advancement in optimisation

@@ -138,7 +138,9 @@ intermediate pyspark transformations:
                             date_add('colname',7)
                             date_sub('colname',7) or add -7
                             datediff--> to check intervals bw date cols.... datediff(endDate,startDate)
-                            date_format---> date_format('colname','dd-MM-yyyy')
+                            date_format---> date_format('colname','dd-MM-yyyy') converts into string 
+
+                            unix_timestamp(time/date)
 
         handle nulls ---> dropping nulls, filling nulls
                           df.dropna('all') if any means where there is null that record dropped, if all means all cols shd be null then only dropped
@@ -505,5 +507,236 @@ delta lake optimisation ---> open file table ...disk level p hotii h yeee
                         OPTIMIZE delta.`--location--            ZORDER BY (ID)
 
                         this is all open table format
+
+*/
+
+/* important rfr question
+
+
+Let's solve all 3 questions using PySpark DataFrames, assuming you have two DataFrames:
+
+attendance_df: Employee ID, login time, logout time.
+
+employee_df: Employee ID, name, age, etc.
+
+We'll join them using id.
+
+1. Sample data
+Attendance DataFrame
+
+id
+
+login_time
+
+logout_time
+
+101
+
+09:30
+
+19:45
+
+102
+
+10:30
+
+20:00
+
+103
+
+09:00
+
+17:00
+
+104
+
+11:00
+
+21:30
+
+Employee DataFrame
+
+id
+
+name
+
+age
+
+101
+
+Rahul
+
+25
+
+102
+
+Amit
+
+28
+
+103
+
+Priya
+
+24
+
+104
+
+Neha
+
+30
+
+First, join both DataFrames and calculate working hours.
+
+from pyspark.sql.functions import *
+from pyspark.sql.window import Window
+
+df = attendance_df.join(employee_df, on="id", how="inner")
+
+df = df.withColumn(
+    "working_hours",
+    (unix_timestamp("logout_time") - unix_timestamp("login_time")) / 3600
+)
+
+For this example, assume login and logout are timestamp columns. If they are strings, convert them to timestamps first:
+
+df = df.withColumn("login_time", to_timestamp("login_time")) \
+       .withColumn("logout_time", to_timestamp("logout_time"))
+
+Question 1: How many employees are late today if office hours are 10 hours?
+Assumption: Employees must complete 10 working hours. Anyone completing less than 10 hours is considered late/short-hours.
+
+today_df = df.filter(to_date("login_time") == current_date())
+
+late_df = today_df.filter(col("working_hours") < 10)
+
+late_df.show()
+
+Count:
+
+late_df.count()
+
+If you want the employee names:
+
+late_df.select("id", "name", "working_hours").show()
+
+Question 2: How many times was each employee late in the last 7 days?
+We calculate working hours for each attendance record and count days where working hours were less than 10.
+
+last_7_days = df.filter(
+    (to_date("login_time") >= date_sub(current_date(), 6)) &
+    (to_date("login_time") <= current_date())
+)
+
+Now group by employee:
+
+late_count = last_7_days.filter(
+    col("working_hours") < 10
+).groupBy("id", "name").agg(
+    count("*").alias("late_days")
+)
+
+late_count.show()
+
+Example output:
+
+id
+
+name
+
+late_days
+
+101
+
+Rahul
+
+2
+
+102
+
+Amit
+
+4
+
+103
+
+Priya
+
+1
+
+Question 3: Total employees who worked less than 9 hours in the last 7 days?
+There are two possible interpretations:
+
+Interpretation A: Employees who worked less than 9 hours on at least one day.
+
+employees_less_9 = last_7_days.filter(
+    col("working_hours") < 9
+).select("id").distinct()
+
+employees_less_9.count()
+
+Interpretation B: Employees whose average daily working hours were less than 9 hours over the last 7 days.
+
+avg_hours = last_7_days.groupBy("id", "name").agg(
+    avg("working_hours").alias("avg_working_hours")
+)
+
+result = avg_hours.filter(
+    col("avg_working_hours") < 9
+)
+
+result.show()
+
+result.count()
+
+Important interview points
+Function
+
+Purpose
+
+unix_timestamp()
+
+Converts timestamps into seconds
+
+to_timestamp()
+
+Converts strings into timestamps
+
+to_date()
+
+Extracts date from timestamp
+
+current_date()
+
+Gets today's date
+
+date_sub()
+
+Subtracts days from a date
+
+groupBy()
+
+Groups employees
+
+agg()
+
+Performs aggregation
+
+countDistinct()
+
+Counts unique employees
+
+avg()
+
+Calculates average working hours
+
+One important clarification: Your question says "late" but gives a 10-hour working-hours condition. Technically, that means insufficient working hours, not late arrival. If late means arriving after 10 AM, the condition should instead be:
+
+col("login_time") > to_timestamp(
+    concat(to_date("login_time"), lit(" 10:00:00"))
+)
+
+This distinction is worth mentioning in your interview.
+
 
 */
