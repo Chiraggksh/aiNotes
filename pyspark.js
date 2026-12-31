@@ -287,6 +287,17 @@ spark sql: if u are familiar with sql: jitna aapne pyspark se kia vo aap sql se 
                   then df_sql is the dataframe,,,, 
                        
 
+extra concepts:
+
+calculate all null values per column in single command
+orders_df.select([sum(when((col(c).isNull()),1).otherwise(0)).alias(c) for c in orders_df.columns]).display()
+
+tofill null values based on diff columns:
+orders_df.fillna({
+    'orders':'0',
+    'status':"unknown"
+}).display()
+
 
 */
 

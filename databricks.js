@@ -220,21 +220,160 @@ medallion architecture: lakehouse architecture....me medallion arch ayaa strateg
                         silver notebook:
                         to read spark.read.table('link')
                         and the results join kroo and then easier hojaegaaa
-
+                        and then saveAsTable()
 
                         gold notebook: dim data modelling, aggregated view, kpis ec
 
                         analyse data....data aegaa and visualisation ayaa to
 
-                         
+lakeflow jobs: medallian architecture complete krtaa h....data orchestration in databricks done by with
+               jobs for orchestration....specific order
+
+               earlier we were using data factory or airflow....but now seedhha khudse lakeflow jobss ajaeee
+
+               how failing, going, alerts etcc
+
+               home-> jobs and pipelines
+
+               jobs...job p click rename, notebook bnayaa bronze....even schedule, job parameters, swap, timings... etcc
+               complex dependency seekhni ho to build more and more jobs
+
+lakeflow pipelines: declarative pipelines
+               both are totally different......earlier called delta live tables....now called ldp
+               databricks me open source sprak mee bhi daala.....udhr jaake bnjataa spark declarative pipelineee
+
+               phlee hm imperative code krrte the....read/write/check etc....we got declarative approach (what you want without working on how)
+               how your end table should look like... etc
+               execution order as well, dependencies sb dkhtaa h
+
+               scd likhte the 100 code, now u just write audto_cdc and even incremental ingestion koi logic ni likhnaaa
+               in ai era, ldp even more popular coz ai ke tokens km legaa....less tokens '
+
+               code:
+               job and pipeline p jke make etl pipeline....both way sql or pyspark....phle notebook me likhte the now new interface
+               by default root folder....works on yaml so khudse ni krrsktee
+               3 dots--> move--> demo aisaa krrskte ho
+
+               transformations folder mee krrskte ho....multiple language, segregate, sari files in transformation will be considered as components
+               so sari files work on same ldp 
+
+               ingest from s3,autoloader etc etc so bronze se hi lelo....
+
+               from pyspark import pipelines as dp
+
+               u create 3 things: materialised views (batch processing), streamingtables (streaming data),views
+
+               @dp.materialized_view
+               def ldp_bronze():
+                    df=spark.read.table('')
+                    return df --jo return kroge vo dataset bnjaegaaaa
+
+                what is materialised view? it is holding query, but materialized will cache results in memory....only process new data...how works: if same data rhega to 0 new processed... etc
+                they are often incremental....reprocess tradeoff dkhta h if chota data h to fullload hi krloo naa
+
+                it will track source: how? now not visible 
+                thse are maintaing checkpoints.....
+
+                streaming table bhi bnaa skte h hum....
+
+                again one materialized view 
+                def ldp_silver():
+                     df=spark.read.table('ldp_bronze') --read krskta h upr vala this is called dependency
+                
+                and same gold table....
+
+                dry run bhi krlooo test kregaaa and check krlegaa...
+                can also check pipeline graphh
+
+                and then run pipeline....how many processed, worked etc
+
+                differnce between jobs and pipelines?
+
+                pipeline are mostly done for a specific task and parallel ldp hte h and then after than.....ek r ldp after completing all 3 and then
+                3 more spark notebooks toh vo to jobs se hi hogaa hence jobs orchestrate pipelines as well
+
+                so job me etl pipelinee bhi hojaegaa....
+                pipelinee is small job for that particular taskk....
+
+                job is for orchestration and pipeline is execution order for that task only
+ 
+databricks asset bundles/ declarative automation bundles ---> useful package to deploy dbks modules,pipelines etc....inko deploy krna h to multiple platfroms qa or road...
+                terrraform se bhi krrskte o....dbks simple bnadeta h
+                bundle bnaega and then send to qa and production....
+
+                how create? everything works behind yaml se...no curly brackets etc....configurations, hierarchy, key value etc
+                so jobs piplines everything in ymal...so we create parent yaml file and then small small connecting yaml file
+                package bnegaa out of itt and then bnegaa .bundle so yee jataa h
+
+                workspace p jao and then folder notebook and then notebook me bnalenaa....cluster compute chahieeas we need terminal
+                terminal mee jaoo
 
 
+                databricks bundle init
+                demo things bnaii....main thing is databricks.yaml file parent file
+
+                resources me sample and etl files
+                jobs me sample notebook hoti h....also need to import dependent files within bundlee
+
+                yaml are just blueprint and main thing is py file...so this will be in workspace
+                databricks cicd for bundlee
+
+                jse hi .bundle bnayaa to qa p jaega to vo devops team p jaegaaaa
+                
+                databricks git folder: multple dblopers working so involve one version control to isolate and databricks connected to git
+                home,workspace,create github folder and create repository etc
+
+databricks sql --> sql warehouse....whatever we have done mainly data engineering task when powerbi, tools etc 
+                powerbi se connect ya reporting tool we dont connect all purpose compute,, we ues otpimal compute
+                sql warehouse
+
+                stakeholders or u might need to look into that data
+
+                sql area...
+                integrated dashboards bhi popular bnegee
+
+                sql warehouse...serverless bnaloo.... sql query p lejake krskte hooo....
+
+                u can also have parameterised query where store_id = :param_store
+
+                50 lines of query...ctes etc to ek query bnai and then parameters bnaa skte ho query ke...technical and non technical ke liee
+                save kroge to queries me save hojaegaa
+
+                and then alerts as well notify manager 
+
+databricks genie: ai agent built by databricks, for, inside databricks
+                agent perform tasks and workflows is agentic ai agent
+                
+                genie in cell.. inline code 
+                or notebook as context right side
+                like claude code sitting inside databricks
+
+                whole space top right....whole btadegaaa
+
+                schedule any chat etcc....
+
+databricks visual prep: no code pipelines....mini mini pipelines
+                not the replacement for overall dataaa
+                data enginerring -> visual data prep / lakeflow designer
+
+                new and canvas khulegaa local files daal skte ho connectors bhi h
+                isime genie code h and yee khud change krdegaa built more and more transformation and steps etccc
 
 
-              
+databricks lakebasE: hottest topic...right now...postgres database managed by dbks, they hve used decoupled architecturee
+                traditional pe wal and datafiles hote the...metadata and actual files
 
+                earlier they were hardly connected in engine
+                now they are decoupled..all in separate machines
 
+                main thing: internally object stores page server convert krdega, parquet files taki parquet files bne and spark use krlee data lives in cloud storage....
+                spark vs postgres koi b use kroooo internally
 
+                via unity catalog, sync etc
+                compute p jake lakebase...lakebase postgres....
+
+                ltap : no replicas in files, lake transaction analytical processing
+                       instead of maintaining separate analytical or operations table ....it creates one logical copy in open cloud object storage
 
 
 */

@@ -617,7 +617,7 @@ creating table out of that struct with one col per field
 working with arrays: size, elements indexing and checking element, 
 exploding into rows and even getting null items
 what is variant, how to store and access and change datatype, grouping by me dtype change
-loading events file into table (already struct), 
+loading events file into table (already struct)
 
 
 if we want ki table bne json data ki but json me zruri ni ki hmesha sahi chlega we want to store it as text....
@@ -870,10 +870,59 @@ pyspark : df.filter(
     (hour("order_timestamp") < 18)
 )
 
-problem 6 : find month over month/wow/yoy revenue growth
+problem 6 : find month over month/wow/yoy revenue growth col is date and revenue....
 
+%sql
+WITH a AS (
+    SELECT
+        DATE_TRUNC('MONTH', sale_date) AS mon,
+        SUM(revenue) AS sum1
+    FROM sales
+    GROUP BY ALL
+),
 
+b AS (
+    SELECT
+        mon,
+        sum1,
+        LAG(sum1) OVER (ORDER BY mon) AS prev
+    FROM a
+)
 
+SELECT
+    mon,
+    sum1,
+    prev,
+    ROUND(
+        ((sum1 - prev) * 100.0) / NULLIF(prev, 0),
+        2
+    ) AS mom_growth
+FROM b
+ORDER BY mon;
+
+same code in pyspark 
+
+from pyspark.sql.functions import *
+from pyspark.sql.window import Window
+
+w = Window.orderBy("month")
+
+result = (
+    sales_df
+    .groupBy(date_trunc('month', col('sale_date')).alias('month'))
+    .agg(sum('revenue').alias('sum'))
+    .withColumn('prev_sum', lag('sum').over(w))
+    .withColumn(
+        'mom',
+        round(
+            (col('sum') - col('prev_sum')) * 100.0 /
+            nullif(col('prev_sum'), lit(0)),
+            2
+        )
+    )
+)
+
+display(result)
 
 q7: no of orders placed in 30 days for each customer
 

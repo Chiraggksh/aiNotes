@@ -144,6 +144,20 @@ print(f"You took {tries} tries")
 functions: def likho and then name
            3 arguments types: positional, keyword argument greet(name="",age=13 ) isse position not necessary, default argument def sum(a=35,b) something like that
 
+types of arguments in functions:
+positional arguments: same order
+keyword arguments: name="", age= aisaa krnaaa
+default arguments: function definition me hi change krdenaa...imp default arguments only after non default arguments
+variable length positional arguments: *args jb naa pta ho user kitne arguments bhjega....tuple ki form me leleta h
+variable length keyword arguments: **kwargs this one stores in dictionary, collects extra keyword arguments
+
+can also iterate in kwargs: 
+def employee(**kwargs):
+    for key, value in kwargs.items():
+        print(key, ":", value)
+
+employee(name="Rahul", age=25, city="Delhi")
+
 data structures overview:
 
 if u want to save multiple values, manipulate
@@ -163,6 +177,20 @@ syntax= a=[10,20,30]
      list methods: class k andr jo defined hotaa h us funciton ko kehte h method
      to see print(dir(list)) all functions......for eg l.append(6), l.insert(idx,num)..eg(l.insert(1,2))
      to extend[] to extend list, remove me first occurence
+     important methods: list.append() : if u send list it takes and considers as 1
+                        list.extend([20,30,40]): tb daalega alg: 10,20,30,40
+                        list.insert(idx,num)
+                        list.remove(val): removes first occurence
+                        list.pop(): even add index list.pop(1)
+                        list.sort() or list.sort(reverse=True)
+                        sorted(list): returns a new sorted list
+                        list.reverse()
+                        list.index(30)
+                        list.copy(): returns shallow copy isme change kia to new me ni hogaa
+
+                        membership check: print(20 in list) or 20 not in list
+                        list comprehension: list h and if even numbers nikaalne ho....
+                        result=[i for i in list if i%2==0]
 
 TUPLES:
 syntax= a=(1,2,3,4)
@@ -209,6 +237,13 @@ methods: d.clear(), d.copy()--> shallow copy means reference jara h bss new ni b
          
 qs: merge 2 dict --> loop lgaake dkhlenaaa
     to check if key exists : if i in d2.keys()
+
+dictionary comprehension:
+numbers = [1, 2, 3, 4, 5]
+
+result = {x: x**2 for x in numbers}
+
+print(result)
 
 
 exception handling:
